@@ -797,7 +797,8 @@
   // ---------- look panel ----------
   const LOOK_OPTS = {
     hair: [['long', 'ยาว'], ['hime', 'หน้าม้า'], ['bob', 'บ็อบ'], ['pony', 'มัดผม'], ['twin', 'แกละ'], ['buns', 'ดังโงะ'], ['short', 'สั้น']],
-    hairColor: ['#1b1b1b', '#6B4128', '#B5763C', '#E8C15A', '#F49CB8', '#7CB8E8', '#A0A0A0'],
+    hairColor: ['#1b1b1b', '#6B4128', '#B5763C', '#E8C15A', '#A0A0A0', '#F49CB8', '#FFC2DA', '#7CB8E8', '#A9DBFF', '#C9B5F5', '#A8E6CF',
+      'grad:#FFB3D1:#9FD3FF', 'grad:#9FD3FF:#FFB3D1', 'grad:#C9B5F5:#FFB3D1', 'grad:#FFC2DA:#FFE98A'],
     skin: ['#ffffff', '#FDE7D6', '#F2C9A6', '#D9A37C', '#B0784F', '#7E5136'],
     shirt: ['#ffffff', '#FFE98A', '#FFC6D3', '#BDE3FF', '#C9F0C2', '#DCCBFF', '#3b3b3b'],
     collar: [['round', 'คอกลม'], ['shirt', 'คอปก'], ['peter', 'คอบัว'], ['v', 'คอวี']],
@@ -812,7 +813,7 @@
         LOOK_OPTS[key].forEach((o) => {
           const b = document.createElement('button');
           if (Array.isArray(o)) { b.className = 'txt'; b.dataset.v = o[0]; b.textContent = o[1]; }
-          else { b.dataset.v = o; b.style.setProperty('--c', o); }
+          else { b.dataset.v = o; b.style.setProperty('--c', Character.swatch(o)); }
           box.appendChild(b);
         });
       }

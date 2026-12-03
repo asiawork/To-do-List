@@ -4,13 +4,32 @@
   const INK = '#1b1b1b';
   const DEFAULT_LOOK = {
     hair: 'long', hairColor: '#1b1b1b', skin: '#ffffff', shirt: '#ffffff', collar: 'round',
-    note: '#FFE98A', glasses: true, blush: true, buttons: false, bow: false, show: true,
+    note: '#FFE98A', glasses: true, blush: true, buttons: false, tie: false, show: true,
   };
 
   const line = (d, w = 4) =>
     `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
+  // two-tone hair: 'grad:<top>:<bottom>' fades from roots to tips
+  let gradId = 0;
+  const hairPaint = (c) => {
+    if (!String(c).startsWith('grad:')) return { hc: c, defs: '' };
+    const [, top, bottom] = c.split(':');
+    const id = 'hairgrad' + (++gradId);
+    return {
+      hc: `url(#${id})`,
+      defs: `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="36" x2="0" y2="140">` +
+        `<stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>`,
+    };
+  };
+  Object.assign(hairPaint, { css: (c) => {
+    if (!String(c).startsWith('grad:')) return c;
+    const [, top, bottom] = c.split(':');
+    return `linear-gradient(180deg, ${top} 25%, ${bottom} 75%)`;
+  } });
+
   function parts(L) {
+    const { hc, defs } = hairPaint(L.hairColor);
     const outline = L.hairColor.toLowerCase() === INK ? '' : ` stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"`;
     // doodle limb: thick ink outline with skin inside
     const limb = (d, cls = '') =>
@@ -27,7 +46,7 @@
     };
     hairBackShapes.twin = hairBackShapes.buns = hairBackShapes.pony;
     const headHair = ['short', 'pony', 'twin', 'buns'].includes(L.hair); // short styles tilt with the head
-    const hairFill = `fill="${L.hairColor}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"`;
+    const hairFill = `fill="${hc}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"`;
     const tie = (x, y, r = 0) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="6.5" transform="rotate(${r} ${x} ${y})" fill="${L.note}" stroke="${INK}" stroke-width="3"/>`;
     // แกละ: two low pigtails hanging past the shoulders (right one is the left one mirrored)
     const pigtail = `<path d="M70 86 C54 88 44 106 46 128 C47 144 42 156 49 168 C60 158 64 144 63 128 C62 112 68 102 76 98 Z" ${hairFill}/>` +
@@ -36,12 +55,12 @@
     const bunBall = (x) => `<circle cx="${x}" cy="42" r="15" ${hairFill}/>` + line(`M${x - 7} 37 Q${x} 32 ${x + 7} 39 M${x - 6} 46 Q${x + 1} 43 ${x + 6} 48`, 2.2);
     const hairBack = (L.hair === 'buns' ? bunBall(66) + bunBall(134) : '') +
       (L.hair === 'twin' ? pigtail + `<g transform="translate(200 0) scale(-1 1)">${pigtail}</g>` : '') +
-      `<path d="${hairBackShapes[L.hair] || hairBackShapes.long}" fill="${L.hairColor}"${outline}/>` +
+      `<path d="${hairBackShapes[L.hair] || hairBackShapes.long}" fill="${hc}"${outline}/>` +
       (L.hair === 'twin' ? tie(60, 101, 35) + tie(140, 101, -35) : '');
     // ponytail swinging out behind the right side of the head, with a hair tie
     // ponytail hangs behind the shoulders (body layer); the hair tie sits on the head
     const ponyTail = L.hair === 'pony'
-      ? `<path d="M124 44 C147 40 160 60 157 86 C155 108 160 126 150 144 C144 130 135 118 137 96 C138 80 134 66 120 58 Z" fill="${L.hairColor}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>` +
+      ? `<path d="M124 44 C147 40 160 60 157 86 C155 108 160 126 150 144 C144 130 135 118 137 96 C138 80 134 66 120 58 Z" fill="${hc}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>` +
         line('M146 72 Q150 92 147 112', 2.4)
       : '';
     const bun = L.hair === 'pony'
@@ -54,30 +73,34 @@
     const collars = {
       round: '',
       // คอปก: pointed shirt collar in the shirt color
-      shirt: flap('M86 133 L100 146 L83 156 L79 139 Z', L.shirt),
+      shirt: flap('M86 134 Q93 140 100 140 L85 155 L80 138 Z', L.shirt),
       // คอบัว: rounded white collar
-      peter: flap('M85 134 Q92 143 100 146 C99 156 84 160 77 151 C73 145 76 138 85 134 Z', '#fff'),
+      peter: flap('M86 134 Q93 140 100 140 C100 152 86 158 79 150 C75 145 77 138 86 134 Z', '#fff'),
       // คอวี
-      v: `<path d="M86 134 Q100 140 114 134 L100 162 Z" fill="${L.skin}"/>` + line('M87 135 L100 162 L113 135', 3.5) + line('M91 126 L91 141 M109 126 L109 141', 3.5),
+      // with a tie, the V shows a white shirt underneath (sweater-vest look)
+      v: L.tie
+        ? `<path d="M86 134 Q100 140 114 134 L100 162 Z" fill="#fff"/>` + line('M87 135 L100 162 L113 135', 3.5) + line('M86 134 Q93 140 100 140 Q107 140 114 134', 3)
+        : `<path d="M86 134 Q100 140 114 134 L100 162 Z" fill="${L.skin}"/>` + line('M87 135 L100 162 L113 135', 3.5) + line('M91 126 L91 141 M109 126 L109 141', 3.5),
     };
     const buttonY = L.collar === 'v' ? [172, 188, 204] : [160, 175, 190, 205];
     const buttons = L.buttons
-      ? line(`M100 ${L.collar === 'v' ? 162 : 147} L100 224`, 2.2) +
+      ? line(`M100 ${L.collar === 'v' ? 162 : 141} L100 224`, 2.2) +
         buttonY.map((y) => `<circle cx="104.5" cy="${y}" r="2.8" fill="#fff" stroke="${INK}" stroke-width="2.2"/>`).join('')
       : '';
-    const bowY = L.collar === 'v' ? 162 : 146;
-    const bow = L.bow
-      ? `<path d="M100 ${bowY} L86 ${bowY - 8} L86 ${bowY + 8} Z M100 ${bowY} L114 ${bowY - 8} L114 ${bowY + 8} Z" fill="${L.note}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
-        `<circle cx="100" cy="${bowY}" r="4" fill="${L.note}" stroke="${INK}" stroke-width="3"/>`
+    // เนคไท: knot at the neckline, blade down the chest, in the head-note color
+    const tieY = 141;
+    const necktie = L.tie
+      ? `<path d="M100 ${tieY + 7} L106 ${tieY + 7} L109 ${tieY + 42} L100 ${tieY + 52} L91 ${tieY + 42} L94 ${tieY + 7} Z" fill="${L.note}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+        `<path d="M94 ${tieY} L106 ${tieY} L104 ${tieY + 9} L96 ${tieY + 9} Z" fill="${L.note}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`
       : '';
-    const shirt = shirtBase + buttons + (collars[L.collar] || '') + bow;
+    const shirt = shirtBase + buttons + (collars[L.collar] || '') + necktie;
     const face = `<ellipse cx="100" cy="80" rx="33" ry="38" fill="${L.skin}" stroke="${INK}" stroke-width="4"/>`;
     // hair cap: covers the whole top of the face outline so no head line shows through the hair;
     // only the hairline (where hair meets skin) gets an ink line
     const cap = (y, hairline) => {
       const dx = 35.8 * Math.sqrt(1 - Math.pow((y - 80) / 40.8, 2));
       const L1 = (100 - dx).toFixed(1), R1 = (100 + dx).toFixed(1);
-      return `<path d="M${L1} ${y} A35.8 40.8 0 ${y > 80 ? 1 : 0} 1 ${R1} ${y} L${hairline} Z" fill="${L.hairColor}"/>` +
+      return `<path d="M${L1} ${y} A35.8 40.8 0 ${y > 80 ? 1 : 0} 1 ${R1} ${y} L${hairline} Z" fill="${hc}"/>` +
         (outline ? line('M' + hairline, 3) : '');
     };
     const bangs = L.hair === 'hime'
@@ -123,7 +146,7 @@
       `<g class="head"${opts.tilt ? ` transform="rotate(${opts.tilt} 100 110)"` : ''}>` +
       (headHair ? hairBack : '') + face + bangs + bun + blush + glasses + eyes[eye] + mouths[mouth] + (opts.noNote ? '' : headNote()) + `</g>`;
 
-    return { limb, head, body: ponyTail + (headHair ? '' : hairBack) + neck + shirt };
+    return { limb, head, body: defs + ponyTail + (headHair ? '' : hairBack) + neck + shirt };
   }
 
   const sparkle = (x, y, s = 1) =>
@@ -190,9 +213,10 @@
     },
     // chest preview, used for the collar picker
     thumbTop(look) {
-      const L = { ...DEFAULT_LOOK, ...(look || {}), hair: 'short', buttons: false, bow: false };
+      const L = { ...DEFAULT_LOOK, ...(look || {}), hair: 'short', buttons: false, tie: false };
       return `<svg viewBox="58 112 84 105" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${poses.idle(parts(L))}</svg>`;
     },
     poses: Object.keys(poses),
+    swatch: hairPaint.css,
   };
 })();

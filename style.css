@@ -292,6 +292,8 @@ select {
 .opts button.hair-thumb.on { background: #f1e6d0; box-shadow: 0 0 0 3px var(--ui), 0 0 0 5.5px var(--ink); }
 .look-row:has(.opts[data-key="hair"]), .look-row:has(.opts[data-key="collar"]) { align-items: flex-start; }
 .look-row:has(.opts[data-key="hair"]) > span, .look-row:has(.opts[data-key="collar"]) > span { padding-top: 6px; }
+.look-row:has(.opts[data-key="hairColor"]) { align-items: flex-start; }
+.look-row:has(.opts[data-key="hairColor"]) > span { padding-top: 3px; }
 
 /* ---------- stickers ---------- */
 .sticker-wrap { position: relative; }
