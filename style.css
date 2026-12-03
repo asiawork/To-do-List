@@ -279,8 +279,11 @@ select {
 .opts button.txt.on { background: var(--ink); color: #fff; box-shadow: none; }
 .toggles { flex-wrap: wrap; gap: 6px 16px; font-size: 15px; }
 .toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.toggles input { width: 18px; height: 18px; accent-color: var(--ink); }
-#lookReset { align-self: flex-start; border: 2px solid var(--ink); font-size: 14px; }
+.toggles > span { margin-right: -6px; }
+.toggles input, .look-foot input { width: 18px; height: 18px; accent-color: var(--ink); }
+.look-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; padding-top: 10px; border-top: 2px dashed #d8cbb2; font-size: 15px; }
+.look-foot label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+#lookReset { border: 2px solid var(--ink); font-size: 14px; }
 #buddy.hidden { display: none; }
 #buddy.dressing .bubble { visibility: hidden; }
 .opts button.hair-thumb {

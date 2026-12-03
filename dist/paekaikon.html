@@ -288,8 +288,11 @@ select {
 .opts button.txt.on { background: var(--ink); color: #fff; box-shadow: none; }
 .toggles { flex-wrap: wrap; gap: 6px 16px; font-size: 15px; }
 .toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.toggles input { width: 18px; height: 18px; accent-color: var(--ink); }
-#lookReset { align-self: flex-start; border: 2px solid var(--ink); font-size: 14px; }
+.toggles > span { margin-right: -6px; }
+.toggles input, .look-foot input { width: 18px; height: 18px; accent-color: var(--ink); }
+.look-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; padding-top: 10px; border-top: 2px dashed #d8cbb2; font-size: 15px; }
+.look-foot label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+#lookReset { border: 2px solid var(--ink); font-size: 14px; }
 #buddy.hidden { display: none; }
 #buddy.dressing .bubble { visibility: hidden; }
 .opts button.hair-thumb {
@@ -411,17 +414,21 @@ select {
   <div class="look-row"><span>ทรงผม</span><div class="opts" data-key="hair"></div></div>
   <div class="look-row"><span>สีผม</span><div class="opts" data-key="hairColor"></div></div>
   <div class="look-row"><span>สีผิว</span><div class="opts" data-key="skin"></div></div>
-  <div class="look-row"><span>สีเสื้อ</span><div class="opts" data-key="shirt"></div></div>
-  <div class="look-row"><span>คอเสื้อ</span><div class="opts" data-key="collar"></div></div>
-  <div class="look-row"><span>โน้ตบนหัว</span><div class="opts" data-key="note"></div></div>
-  <div class="look-row toggles">
+  <div class="look-row toggles"><span></span>
     <label><input type="checkbox" data-key="glasses"> แว่น</label>
     <label><input type="checkbox" data-key="blush"> แก้มชมพู</label>
+  </div>
+  <div class="look-row"><span>สีเสื้อ</span><div class="opts" data-key="shirt"></div></div>
+  <div class="look-row"><span>คอเสื้อ</span><div class="opts" data-key="collar"></div></div>
+  <div class="look-row toggles"><span></span>
     <label><input type="checkbox" data-key="buttons"> กระดุม</label>
     <label><input type="checkbox" data-key="tie"> เนคไท</label>
+  </div>
+  <div class="look-row"><span>โน้ตบนหัว</span><div class="opts" data-key="note"></div></div>
+  <div class="look-foot">
+    <button class="chip" id="lookReset">กลับเป็นแบบเดิม</button>
     <label><input type="checkbox" data-key="show"> แสดงน้องโน้ต</label>
   </div>
-  <button class="chip" id="lookReset">กลับเป็นแบบเดิม</button>
 </div>
 
 <div id="fx"></div>
