@@ -796,10 +796,11 @@
   }
   // ---------- look panel ----------
   const LOOK_OPTS = {
-    hair: [['long', 'ยาว'], ['bob', 'บ็อบ'], ['pony', 'มัดผม'], ['short', 'สั้น'], ['sidepart', 'แสกข้าง'], ['curly', 'หยิก']],
+    hair: [['long', 'ยาว'], ['hime', 'หน้าม้า'], ['bob', 'บ็อบ'], ['pony', 'มัดผม'], ['twin', 'แกละ'], ['buns', 'ดังโงะ'], ['short', 'สั้น']],
     hairColor: ['#1b1b1b', '#6B4128', '#B5763C', '#E8C15A', '#F49CB8', '#7CB8E8', '#A0A0A0'],
     skin: ['#ffffff', '#FDE7D6', '#F2C9A6', '#D9A37C', '#B0784F', '#7E5136'],
     shirt: ['#ffffff', '#FFE98A', '#FFC6D3', '#BDE3FF', '#C9F0C2', '#DCCBFF', '#3b3b3b'],
+    collar: [['round', 'คอกลม'], ['shirt', 'คอปก'], ['peter', 'คอบัว'], ['v', 'คอวี']],
     note: COLORS.map((c) => c.c),
   };
   const panel = $('#lookPanel');
@@ -815,7 +816,10 @@
           box.appendChild(b);
         });
       }
-      if (key === 'hair') [...box.children].forEach((b) => { b.className = 'hair-thumb'; b.title = b.dataset.label || (b.dataset.label = b.textContent); b.innerHTML = Character.thumb({ ...L, hair: b.dataset.v, note: L.note }); });
+      if (key === 'hair' || key === 'collar') [...box.children].forEach((b) => {
+        b.className = 'hair-thumb'; b.title = b.dataset.label || (b.dataset.label = b.textContent);
+        b.innerHTML = key === 'hair' ? Character.thumb({ ...L, hair: b.dataset.v }) : Character.thumbTop({ ...L, collar: b.dataset.v });
+      });
       [...box.children].forEach((b) => b.classList.toggle('on', b.dataset.v.toLowerCase() === String(L[key]).toLowerCase()));
     });
     panel.querySelectorAll('input[data-key]').forEach((i) => { i.checked = !!L[i.dataset.key]; });
@@ -870,7 +874,7 @@
   if (!Array.isArray(state.stickers)) state.stickers = [];
   state.stickers.forEach((k) => renderSticker(k));
   state.buddy = { ...Character.DEFAULT_LOOK, ...(state.buddy || {}) };
-  if (state.buddy.hair === 'bun') state.buddy.hair = 'pony';
+  state.buddy.hair = { bun: 'pony', sidepart: 'hime', curly: 'buns' }[state.buddy.hair] || state.buddy.hair;
   $('#buddy').classList.toggle('hidden', !state.buddy.show);
   applyView();
   renderAll();

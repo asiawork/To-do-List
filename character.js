@@ -3,24 +3,12 @@
 (function () {
   const INK = '#1b1b1b';
   const DEFAULT_LOOK = {
-    hair: 'long', hairColor: '#1b1b1b', skin: '#ffffff', shirt: '#ffffff',
-    note: '#FFE98A', glasses: true, blush: true, show: true,
+    hair: 'long', hairColor: '#1b1b1b', skin: '#ffffff', shirt: '#ffffff', collar: 'round',
+    note: '#FFE98A', glasses: true, blush: true, buttons: false, bow: false, show: true,
   };
 
   const line = (d, w = 4) =>
     `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-
-  // union of circles with one clean ink outline: outline layer first, fill layer on top
-  const blob = (circles, fill) =>
-    circles.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 1.75}" fill="${INK}"/>`).join('') +
-    circles.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r - 1.75}" fill="${fill}"/>`).join('');
-  const CURLY_BACK = [];
-  for (let t = -28; t <= 208; t += 20) {
-    const a = t * Math.PI / 180;
-    CURLY_BACK.push([+(100 + 37 * Math.cos(a)).toFixed(1), +(74 - 37 * Math.sin(a)).toFixed(1), 13]);
-  }
-  CURLY_BACK.push([100, 62, 30]);
-  const CURLY_FRINGE = [[72, 62, 8], [81, 56, 9], [91, 53, 9], [101, 52, 9], [111, 53, 9], [120, 56, 9], [128, 62, 8]];
 
   function parts(L) {
     const outline = L.hairColor.toLowerCase() === INK ? '' : ` stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"`;
@@ -35,11 +23,21 @@
       pony: 'M100 32 C61 32 57 66 61 98 L139 98 C143 66 139 32 100 32 Z',
       sidepart: 'M100 30 C60 30 55 58 60 90 L67 90 L67 70 L133 70 L133 90 L140 90 C145 58 140 30 100 30 Z',
       short: 'M100 31 C60 31 56 60 61 88 L67 88 L67 70 L133 70 L133 88 L139 88 C144 60 140 31 100 31 Z',
+      hime: 'M100 30 C55 30 49 70 52 110 C54 150 50 190 52 224 L148 224 C150 190 146 150 148 110 C151 70 145 30 100 30 Z',
     };
-    const headHair = ['short', 'pony', 'sidepart', 'curly'].includes(L.hair); // short styles tilt with the head
-    const hairBack = L.hair === 'curly'
-      ? blob(CURLY_BACK, L.hairColor)
-      : `<path d="${hairBackShapes[L.hair] || hairBackShapes.long}" fill="${L.hairColor}"${outline}/>`;
+    hairBackShapes.twin = hairBackShapes.buns = hairBackShapes.pony;
+    const headHair = ['short', 'pony', 'twin', 'buns'].includes(L.hair); // short styles tilt with the head
+    const hairFill = `fill="${L.hairColor}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"`;
+    const tie = (x, y, r = 0) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="6.5" transform="rotate(${r} ${x} ${y})" fill="${L.note}" stroke="${INK}" stroke-width="3"/>`;
+    // แกละ: two low pigtails hanging past the shoulders (right one is the left one mirrored)
+    const pigtail = `<path d="M70 86 C54 88 44 106 46 128 C47 144 42 156 49 168 C60 158 64 144 63 128 C62 112 68 102 76 98 Z" ${hairFill}/>` +
+      line('M54 112 Q51 130 54 146', 2.4);
+    // ดังโงะ: two round buns on top, the head note sits between them
+    const bunBall = (x) => `<circle cx="${x}" cy="42" r="15" ${hairFill}/>` + line(`M${x - 7} 37 Q${x} 32 ${x + 7} 39 M${x - 6} 46 Q${x + 1} 43 ${x + 6} 48`, 2.2);
+    const hairBack = (L.hair === 'buns' ? bunBall(66) + bunBall(134) : '') +
+      (L.hair === 'twin' ? pigtail + `<g transform="translate(200 0) scale(-1 1)">${pigtail}</g>` : '') +
+      `<path d="${hairBackShapes[L.hair] || hairBackShapes.long}" fill="${L.hairColor}"${outline}/>` +
+      (L.hair === 'twin' ? tie(60, 101, 35) + tie(140, 101, -35) : '');
     // ponytail swinging out behind the right side of the head, with a hair tie
     // ponytail hangs behind the shoulders (body layer); the hair tie sits on the head
     const ponyTail = L.hair === 'pony'
@@ -50,7 +48,29 @@
       ? `<ellipse cx="129" cy="50" rx="6" ry="7.5" transform="rotate(-30 129 50)" fill="${L.note}" stroke="${INK}" stroke-width="3"/>`
       : '';
     const neck = `<rect x="91" y="106" width="18" height="34" fill="${L.skin}"/>` + line('M91 108 L91 140 M109 108 L109 140', 3.5);
-    const shirt = `<path d="M56 224 C56 172 66 142 86 134 Q100 146 114 134 C134 142 144 172 144 224 Z" fill="${L.shirt}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+    const shirtBase = `<path d="M56 224 C56 172 66 142 86 134 Q100 146 114 134 C134 142 144 172 144 224 Z" fill="${L.shirt}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+    const flap = (d, fill) => `<path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>` +
+      `<path d="${d}" transform="translate(200 0) scale(-1 1)" fill="${fill}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    const collars = {
+      round: '',
+      // คอปก: pointed shirt collar in the shirt color
+      shirt: flap('M86 133 L100 146 L83 156 L79 139 Z', L.shirt),
+      // คอบัว: rounded white collar
+      peter: flap('M85 134 Q92 143 100 146 C99 156 84 160 77 151 C73 145 76 138 85 134 Z', '#fff'),
+      // คอวี
+      v: `<path d="M86 134 Q100 140 114 134 L100 162 Z" fill="${L.skin}"/>` + line('M87 135 L100 162 L113 135', 3.5) + line('M91 126 L91 141 M109 126 L109 141', 3.5),
+    };
+    const buttonY = L.collar === 'v' ? [172, 188, 204] : [160, 175, 190, 205];
+    const buttons = L.buttons
+      ? line(`M100 ${L.collar === 'v' ? 162 : 147} L100 224`, 2.2) +
+        buttonY.map((y) => `<circle cx="104.5" cy="${y}" r="2.8" fill="#fff" stroke="${INK}" stroke-width="2.2"/>`).join('')
+      : '';
+    const bowY = L.collar === 'v' ? 162 : 146;
+    const bow = L.bow
+      ? `<path d="M100 ${bowY} L86 ${bowY - 8} L86 ${bowY + 8} Z M100 ${bowY} L114 ${bowY - 8} L114 ${bowY + 8} Z" fill="${L.note}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+        `<circle cx="100" cy="${bowY}" r="4" fill="${L.note}" stroke="${INK}" stroke-width="3"/>`
+      : '';
+    const shirt = shirtBase + buttons + (collars[L.collar] || '') + bow;
     const face = `<ellipse cx="100" cy="80" rx="33" ry="38" fill="${L.skin}" stroke="${INK}" stroke-width="4"/>`;
     // hair cap: covers the whole top of the face outline so no head line shows through the hair;
     // only the hairline (where hair meets skin) gets an ink line
@@ -60,9 +80,11 @@
       return `<path d="M${L1} ${y} A35.8 40.8 0 ${y > 80 ? 1 : 0} 1 ${R1} ${y} L${hairline} Z" fill="${L.hairColor}"/>` +
         (outline ? line('M' + hairline, 3) : '');
     };
-    const bangs = L.hair === 'curly' ? blob(CURLY_FRINGE, L.hairColor)
-      : L.hair === 'sidepart'
-      ? cap(82, '134 82 C130 66 120 57 108 54 C96 52 80 62 65 82') + line('M108 40 Q106 47 108 54', 2.6)
+    const bangs = L.hair === 'hime'
+      // หน้าม้า: straight blunt fringe with side locks framing the cheeks
+      ? cap(100, '131.2 100 L127 100 C126 90 125 80 124 71 Q112 75 100 71 Q88 75 76 71 C75 80 74 90 73 100 L68.8 100')
+      : L.hair === 'buns'
+      ? cap(86, '134 88 C130 68 116 55 100 56 C84 55 70 68 66 88') + line('M100 42 L100 56', 2.6)
       : L.hair === 'short'
       ? cap(76, '134 76 L127 63 L119 70 L112 59 L104 67 L96 57 L88 67 L80 60 L73 70 L65 76')
       : cap(88, '134 90 C128 72 118 60 104 58 C98 68 82 76 66 88');
@@ -92,7 +114,7 @@
       o: `<ellipse cx="100" cy="108" rx="2.6" ry="3" fill="none" stroke="${INK}" stroke-width="2.6"/>`,
       tiny: line('M97.5 108 Q100 109.5 102.5 108', 2.6),
     };
-    const lift = L.hair === 'curly' ? -8 : 0;
+    const lift = 0;
     const headNote = () =>
       `<g class="head-note" transform="translate(0 ${lift}) rotate(-9 100 22)"><rect x="84" y="6" width="32" height="28" rx="2" fill="${L.note}" stroke="${INK}" stroke-width="3.5"/>` +
       line('M90 16 L110 16 M90 23 L104 23', 2.4) + `</g>`;
@@ -165,6 +187,11 @@
     thumb(look) {
       const L = { ...DEFAULT_LOOK, ...(look || {}) };
       return `<svg viewBox="46 -12 108 136" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${poses.idle(parts(L))}</svg>`;
+    },
+    // chest preview, used for the collar picker
+    thumbTop(look) {
+      const L = { ...DEFAULT_LOOK, ...(look || {}), hair: 'short', buttons: false, bow: false };
+      return `<svg viewBox="58 112 84 105" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${poses.idle(parts(L))}</svg>`;
     },
     poses: Object.keys(poses),
   };

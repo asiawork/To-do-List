@@ -261,7 +261,7 @@ select {
 
 /* ---------- look panel ---------- */
 #lookPanel {
-  position: fixed; right: 300px; bottom: 24px; z-index: 25; width: 470px;
+  position: fixed; right: 300px; bottom: 24px; z-index: 25; width: 520px;
   background: var(--ui); border: 2.5px solid var(--ink); border-radius: 18px; box-shadow: 4px 5px 0 var(--ink);
   padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px;
 }
@@ -290,8 +290,8 @@ select {
 .opts button.hair-thumb svg { width: 44px; height: 55px; display: block; }
 
 .opts button.hair-thumb.on { background: #f1e6d0; box-shadow: 0 0 0 3px var(--ui), 0 0 0 5.5px var(--ink); }
-.look-row:has(.opts[data-key="hair"]) { align-items: flex-start; }
-.look-row:has(.opts[data-key="hair"]) > span { padding-top: 6px; }
+.look-row:has(.opts[data-key="hair"]), .look-row:has(.opts[data-key="collar"]) { align-items: flex-start; }
+.look-row:has(.opts[data-key="hair"]) > span, .look-row:has(.opts[data-key="collar"]) > span { padding-top: 6px; }
 
 /* ---------- stickers ---------- */
 .sticker-wrap { position: relative; }
