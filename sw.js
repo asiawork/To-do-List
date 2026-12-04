@@ -1,4 +1,4 @@
-const CACHE = 'paekaikon-v25';
+const CACHE = 'paekaikon-v27';
 const ASSETS = [
   './', 'index.html', 'style.css', 'app.js', 'character.js', 'stickers.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',

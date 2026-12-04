@@ -139,6 +139,21 @@ body.hide-done .note.done { display: none; }
 .zone-count[hidden] { display: none; }
 .zone-del { margin-left: auto; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; font-size: 30px; cursor: pointer; opacity: 0; transition: opacity .15s; }
 .zone-head:hover .zone-del { opacity: .55; }
+.zone-color {
+  margin-left: auto; flex: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; padding: 0;
+  background: var(--zc); border: 3px solid var(--ink); opacity: 0; transition: opacity .15s, transform .15s;
+}
+.zone-color + .zone-del { margin-left: 0; }
+.zone-head:hover .zone-color, .zone.picking .zone-color { opacity: 1; }
+.zone-color:hover { transform: scale(1.1); }
+#zonePalette {
+  position: fixed; z-index: 26; display: grid; grid-template-columns: repeat(7, 28px); gap: 7px;
+  background: var(--ui); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 3px 4px 0 var(--ink); padding: 10px;
+}
+#zonePalette[hidden] { display: none; }
+#zonePalette button { width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--c); cursor: pointer; padding: 0; }
+#zonePalette button:hover { transform: scale(1.1); }
+#zonePalette button.on { box-shadow: 0 0 0 3px var(--ui), 0 0 0 5.5px var(--ink); }
 .zone-del:hover { opacity: 1 !important; background: rgba(0,0,0,.07); }
 .zone-resize { position: absolute; right: 6px; bottom: 6px; width: 40px; height: 40px; pointer-events: auto; cursor: nwse-resize;
   background: linear-gradient(135deg, transparent 50%, rgba(27,27,27,.18) 50%, rgba(27,27,27,.18) 58%, transparent 58%, transparent 70%, rgba(27,27,27,.18) 70%, rgba(27,27,27,.18) 78%, transparent 78%);

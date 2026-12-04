@@ -148,6 +148,21 @@ body.hide-done .note.done { display: none; }
 .zone-count[hidden] { display: none; }
 .zone-del { margin-left: auto; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; font-size: 30px; cursor: pointer; opacity: 0; transition: opacity .15s; }
 .zone-head:hover .zone-del { opacity: .55; }
+.zone-color {
+  margin-left: auto; flex: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; padding: 0;
+  background: var(--zc); border: 3px solid var(--ink); opacity: 0; transition: opacity .15s, transform .15s;
+}
+.zone-color + .zone-del { margin-left: 0; }
+.zone-head:hover .zone-color, .zone.picking .zone-color { opacity: 1; }
+.zone-color:hover { transform: scale(1.1); }
+#zonePalette {
+  position: fixed; z-index: 26; display: grid; grid-template-columns: repeat(7, 28px); gap: 7px;
+  background: var(--ui); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 3px 4px 0 var(--ink); padding: 10px;
+}
+#zonePalette[hidden] { display: none; }
+#zonePalette button { width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--c); cursor: pointer; padding: 0; }
+#zonePalette button:hover { transform: scale(1.1); }
+#zonePalette button.on { box-shadow: 0 0 0 3px var(--ui), 0 0 0 5.5px var(--ink); }
 .zone-del:hover { opacity: 1 !important; background: rgba(0,0,0,.07); }
 .zone-resize { position: absolute; right: 6px; bottom: 6px; width: 40px; height: 40px; pointer-events: auto; cursor: nwse-resize;
   background: linear-gradient(135deg, transparent 50%, rgba(27,27,27,.18) 50%, rgba(27,27,27,.18) 58%, transparent 58%, transparent 70%, rgba(27,27,27,.18) 70%, rgba(27,27,27,.18) 78%, transparent 78%);
@@ -771,6 +786,8 @@ select {
   const MIN_Z = 0.25, MAX_Z = 2;
   const ZONE_W = 540, ZONE_H = 1250, ZONE_GAP = 60;
   const ZONE_TINTS = ['#FFE98A', '#BDE3FF', '#FFC6D3', '#C9F0C2', '#DCCBFF', '#FFD3A8'];
+  // colors offered when repainting a zone
+  const ZONE_PALETTE = [...ZONE_TINTS, '#A8E6CF', '#FFB3D1', '#9FD3FF', '#C9B5F5', '#F5D0A9', '#D9D2C3', '#B8B8B8'];
 
   const $ = (s) => document.querySelector(s);
   const viewport = $('#viewport'), layer = $('#layer');
@@ -956,7 +973,7 @@ select {
       el.dataset.id = z.id;
       el.innerHTML =
         '<div class="zone-head"><div class="zone-title" spellcheck="false"></div><span class="zone-count"></span>' +
-        '<button class="zone-del" title="ลบโซน">×</button></div>' +
+        '<button class="zone-color" title="สีโซน"></button><button class="zone-del" title="ลบโซน">×</button></div>' +
         '<div class="zone-resize" title="ปรับขนาดโซน"></div>';
       layer.insertBefore(el, layer.querySelector('.note'));
     }
@@ -1219,7 +1236,7 @@ select {
     const zEl = e.target.closest('.zone'); if (!zEl) return;
     const head = e.target.closest('.zone-head'), handle = e.target.closest('.zone-resize');
     if (!head && !handle) return;
-    if (e.target.closest('.zone-del')) return;
+    if (e.target.closest('.zone-del, .zone-color')) return;
     if (state.locked && handle) return;
     const title = zEl.querySelector('.zone-title');
     if (head && document.activeElement === title && e.target === title) return; // caret
@@ -1268,6 +1285,34 @@ select {
     const name = t.textContent.trim();
     if (z) { if (name) z.name = name; t.textContent = z.name; save(); }
   });
+  // zone color: the round button opens a palette that floats above the board
+  const zonePal = document.createElement('div');
+  zonePal.id = 'zonePalette'; zonePal.hidden = true;
+  zonePal.innerHTML = ZONE_PALETTE.map((c) => `<button data-c="${c}" style="--c:${c}"></button>`).join('');
+  document.body.appendChild(zonePal);
+  let palZone = null;
+  const closeZonePal = () => { zonePal.hidden = true; if (palZone) zoneEl(palZone)?.classList.remove('picking'); palZone = null; };
+  layer.addEventListener('click', (e) => {
+    const btn = e.target.closest('.zone-color'); if (!btn) return;
+    const zEl = btn.closest('.zone'), id = zEl.dataset.id;
+    if (palZone === id) { closeZonePal(); return; }
+    closeZonePal();
+    const z = zoneById(id); if (!z) return;
+    palZone = id; zEl.classList.add('picking');
+    zonePal.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.c.toLowerCase() === String(z.tint).toLowerCase()));
+    zonePal.hidden = false;
+    const r = btn.getBoundingClientRect(), pw = zonePal.offsetWidth;
+    zonePal.style.left = Math.max(8, Math.min(innerWidth - pw - 8, r.right - pw)) + 'px';
+    zonePal.style.top = (r.bottom + 8) + 'px';
+  });
+  zonePal.addEventListener('click', (e) => {
+    const sw = e.target.closest('button'); if (!sw || !palZone) return;
+    const z = zoneById(palZone); if (!z) return;
+    z.tint = sw.dataset.c; renderZone(z); save();
+    zonePal.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === sw));
+  });
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#zonePalette, .zone-color')) closeZonePal(); });
+  viewport.addEventListener('wheel', closeZonePal, { passive: true });
   layer.addEventListener('click', (e) => {
     const del = e.target.closest('.zone-del'); if (!del) return;
     const z = zoneById(del.closest('.zone').dataset.id); if (!z) return;
@@ -1469,10 +1514,11 @@ select {
 
   // keyboard
   document.addEventListener('keydown', (e) => {
+    // Ctrl/⌘+L works even while typing, so the browser's address bar never steals it
+    if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyL' || e.key.toLowerCase() === 'l')) { e.preventDefault(); toggleLock(); return; }
     if (e.target.closest('.text, input, select, .brand-name, .zone-title')) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
     else if (e.key === 'n' || e.key === 'N' || e.key === 'ด') { e.preventDefault(); addNoteInView(); }
-    else if ((e.key === 'l' || e.key === 'L' || e.key === 'ส') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleLock(); }
     else if (e.key === '0' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); fitAll(); }
     else if ((e.key === '=' || e.key === '+') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); zoomAt(innerWidth / 2, innerHeight / 2, 1.2); }
     else if (e.key === '-' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.2); }
