@@ -231,6 +231,9 @@
     document.documentElement.style.setProperty('--note-font', state.font);
     $('#fontSelect').value = state.font;
     document.body.classList.toggle('hide-done', !!state.hideDone);
+    document.body.classList.toggle('locked', !!state.locked);
+    $('#lockBtn').classList.toggle('on', !!state.locked);
+    $('#lockBtn').title = state.locked ? 'ปลดล็อกพื้นหลัง' : 'ล็อกพื้นหลัง';
     $('#toggleDone').classList.toggle('on', !!state.hideDone);
     renderCount();
     updateBuddy();
@@ -425,6 +428,7 @@
     if (e.target.closest('.note, .zone-head, .zone-resize, .sticker')) return;
     lastActivity = Date.now();
     if (editingId) endEdit();
+    if (state.locked) return;
     const sx = e.clientX, sy = e.clientY, ox = state.view.x, oy = state.view.y;
     viewport.setPointerCapture(e.pointerId);
     viewport.classList.add('panning');
@@ -448,6 +452,7 @@
   viewport.addEventListener('wheel', (e) => {
     e.preventDefault();
     lastActivity = Date.now();
+    if (state.locked) return;
     if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0022));
     else { state.view.x -= e.deltaX; state.view.y -= e.deltaY; applyView(); save(); }
   }, { passive: false });
@@ -458,6 +463,7 @@
     const head = e.target.closest('.zone-head'), handle = e.target.closest('.zone-resize');
     if (!head && !handle) return;
     if (e.target.closest('.zone-del')) return;
+    if (state.locked && handle) return;
     const title = zEl.querySelector('.zone-title');
     if (head && document.activeElement === title && e.target === title) return; // caret
     e.stopPropagation(); e.preventDefault();
@@ -471,6 +477,7 @@
     zEl.setPointerCapture(e.pointerId);
     const move = (ev) => {
       const dx = (ev.clientX - sx) / state.view.s, dy = (ev.clientY - sy) / state.view.s;
+      if (state.locked) return; // locked: a click still renames, but the zone never moves
       if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 4) { moved = true; zEl.classList.add('moving'); }
       if (!moved) return;
       if (handle) { z.w = Math.max(280, Math.round(o.w + dx)); z.h = Math.max(300, Math.round(o.h + dy)); }
@@ -543,6 +550,8 @@
 
   // ---------- stickers ----------
   const stickerEl = (id) => layer.querySelector(`.sticker[data-id="${id}"]`);
+  // stickers always sit above every note, whichever was touched last
+  const STICKER_LAYER = 10000000;
   function renderSticker(k, pop) {
     let el = stickerEl(k.id);
     if (!el) {
@@ -555,7 +564,7 @@
     }
     el.style.left = k.x + 'px'; el.style.top = k.y + 'px';
     el.style.width = el.style.height = k.s + 'px';
-    el.style.zIndex = k.z;
+    el.style.zIndex = STICKER_LAYER + (k.z || 0);
     el.style.setProperty('--rot', k.rot + 'deg');
     return el;
   }
@@ -588,7 +597,7 @@
     if (editingId) endEdit();
     lastActivity = Date.now();
     const k = state.stickers.find((x) => x.id === el.dataset.id); if (!k) return;
-    k.z = ++state.z; el.style.zIndex = k.z;
+    k.z = ++state.z; el.style.zIndex = STICKER_LAYER + k.z;
     const resizing = !!e.target.closest('.s-size');
     const sx = e.clientX, sy = e.clientY, o = { ...k };
     el.setPointerCapture(e.pointerId);
@@ -642,6 +651,12 @@
     animateView({ s: 1, x: innerWidth / 2 - c.x, y: innerHeight / 2 - c.y });
   });
   $('#fitAll').addEventListener('click', () => fitAll());
+  function toggleLock() {
+    state.locked = !state.locked;
+    renderAll(); save();
+    say(state.locked ? 'ล็อกพื้นหลังแล้ว ขยับได้แค่โน้ตกับสติกเกอร์นะ' : 'ปลดล็อกแล้ว ลากกระดานได้เหมือนเดิม');
+  }
+  $('#lockBtn').addEventListener('click', toggleLock);
 
   const menu = $('#menu');
   $('#menuBtn').addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; });
@@ -700,6 +715,7 @@
     if (e.target.closest('.text, input, select, .brand-name, .zone-title')) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
     else if (e.key === 'n' || e.key === 'N' || e.key === 'ด') { e.preventDefault(); addNoteInView(); }
+    else if ((e.key === 'l' || e.key === 'L' || e.key === 'ส') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleLock(); }
     else if (e.key === '0' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); fitAll(); }
     else if ((e.key === '=' || e.key === '+') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); zoomAt(innerWidth / 2, innerHeight / 2, 1.2); }
     else if (e.key === '-' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.2); }
