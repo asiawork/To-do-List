@@ -209,7 +209,7 @@ body.hide-done .note.done { display: none; }
 /* locked background: zones stay put, only notes and stickers move */
 body.locked #viewport { cursor: default; }
 body.locked .zone-head { cursor: default; }
-body.locked .zone-resize, body.locked .zone-del { display: none; }
+body.locked .zone-resize { display: none; }
 .zoom { min-width: 62px; font-size: 14px; }
 .sep { width: 2px; align-self: stretch; background: repeating-linear-gradient(#d9ccb4 0 4px, transparent 4px 7px); }
 select {
