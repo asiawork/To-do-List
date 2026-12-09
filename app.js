@@ -553,10 +553,9 @@
   function addZone() {
     const right = state.zones.length ? Math.max(...state.zones.map((z) => z.x + z.w)) + ZONE_GAP : 0;
     const top = state.zones.length ? Math.min(...state.zones.map((z) => z.y)) : 0;
-    const z = { id: uid(), name: 'โซนใหม่', x: right, y: top, w: ZONE_W, h: ZONE_H, tint: ZONE_TINTS[state.zones.length % ZONE_TINTS.length], routine: false };
-    state.zones.push(z); renderZone(z); save();
-    const s = state.view.s;
-    animateView({ s, x: innerWidth / 2 - (z.x + z.w / 2) * s, y: state.view.y });
+    const z = { id: uid(), name: 'โซนใหม่', x: right, y: top, w: ZONE_W, h: state.zones.length ? state.zones[state.zones.length - 1].h : ZONE_H, tint: ZONE_TINTS[state.zones.length % ZONE_TINTS.length], routine: false };
+    state.zones.push(z); renderZone(z); renderZoneCounts(); save();
+    fitAll(); // zoom out so every zone, the new one included, fits on screen
   }
 
   // routine notes come back undone when their period rolls over

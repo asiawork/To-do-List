@@ -192,6 +192,7 @@ body.hide-done .note.done { display: none; }
   transform: rotate(var(--r)); transition: transform .12s;
 }
 .swatches button:hover { transform: rotate(0) translateY(-3px); }
+.add-zone { border: 2px solid var(--ink); font-size: 14px; white-space: nowrap; }
 .count { font-size: 15px; padding: 0 4px 0 8px; white-space: nowrap; }
 .count b { font-size: 18px; }
 

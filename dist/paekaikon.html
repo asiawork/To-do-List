@@ -201,6 +201,7 @@ body.hide-done .note.done { display: none; }
   transform: rotate(var(--r)); transition: transform .12s;
 }
 .swatches button:hover { transform: rotate(0) translateY(-3px); }
+.add-zone { border: 2px solid var(--ink); font-size: 14px; white-space: nowrap; }
 .count { font-size: 15px; padding: 0 4px 0 8px; white-space: nowrap; }
 .count b { font-size: 18px; }
 
@@ -384,6 +385,7 @@ select {
     </button>
     <div class="tray" id="stickerTray" hidden></div>
   </div>
+  <button class="chip add-zone" id="addZoneBtn" title="เพิ่มโซน">+ โซน</button>
   <div class="count" id="count"></div>
 </header>
 
@@ -413,7 +415,6 @@ select {
     </button>
     <div class="menu" id="menu" hidden>
       <button id="installBtn" hidden>ติดตั้งลงเครื่อง</button>
-      <button id="addZoneBtn">เพิ่มโซน</button>
       <button id="lookBtn">แต่งตัวน้องโน้ต</button>
       <hr>
       <button id="exportBtn">สำรองกระดานเป็นไฟล์</button>
@@ -1325,10 +1326,9 @@ select {
   function addZone() {
     const right = state.zones.length ? Math.max(...state.zones.map((z) => z.x + z.w)) + ZONE_GAP : 0;
     const top = state.zones.length ? Math.min(...state.zones.map((z) => z.y)) : 0;
-    const z = { id: uid(), name: 'โซนใหม่', x: right, y: top, w: ZONE_W, h: ZONE_H, tint: ZONE_TINTS[state.zones.length % ZONE_TINTS.length], routine: false };
-    state.zones.push(z); renderZone(z); save();
-    const s = state.view.s;
-    animateView({ s, x: innerWidth / 2 - (z.x + z.w / 2) * s, y: state.view.y });
+    const z = { id: uid(), name: 'โซนใหม่', x: right, y: top, w: ZONE_W, h: state.zones.length ? state.zones[state.zones.length - 1].h : ZONE_H, tint: ZONE_TINTS[state.zones.length % ZONE_TINTS.length], routine: false };
+    state.zones.push(z); renderZone(z); renderZoneCounts(); save();
+    fitAll(); // zoom out so every zone, the new one included, fits on screen
   }
 
   // routine notes come back undone when their period rolls over
