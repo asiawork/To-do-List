@@ -45,15 +45,40 @@
       hime: 'M100 30 C55 30 49 70 52 110 C54 150 50 190 52 224 L148 224 C150 190 146 150 148 110 C151 70 145 30 100 30 Z',
     };
     hairBackShapes.twin = hairBackShapes.buns = hairBackShapes.pony;
-    const headHair = ['short', 'pony', 'twin', 'buns'].includes(L.hair); // short styles tilt with the head
     const hairFill = `fill="${hc}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"`;
+    // men's cuts: ears show, and the hair is one front piece laid over the top of the head
+    const mirror = (s) => s + `<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
+    // cropped hair: hair color washed over the skin, so it reads shorter than the solid hair on top
+    const cropped = (d) => `<path d="${d}" fill="${L.skin}"/><path d="${d}" fill="${hc}" fill-opacity=".5" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    const menHair = {
+      // รองทรง: cropped sides, fuller top
+      fade: () => mirror(cropped('M63 85 C60 72 61 60 67 50 L79 56 C72 64 70 74 69.5 85 Z')) +
+        `<path d="M66 62 C58 42 74 28 100 28 C128 28 142 42 134 62 C126 56 118 62 108 58 C96 54 84 62 66 62 Z" ${hairFill}/>`,
+      // ปัดข้าง: parted on one side, fringe swept across
+      swept: () => `<path d="M63 84 C55 48 70 28 102 28 C134 28 145 50 137 84 L131 84 C131 76 129 70 125 66 C108 71 90 67 80 53 C80 62 75 69 70 73 L69 84 Z" ${hairFill}/>`,
+      // แสกกลาง: curtains falling to both temples
+      curtain: () => `<path d="M61 90 C51 56 66 31 92 32 Q97 32 100 36 Q103 32 108 32 C134 31 149 56 139 90 C131 89 127 82 125 74 C113 72 104 62 100 48 C96 62 87 72 75 74 C73 82 69 89 61 90 Z" ${hairFill}/>`,
+      // ตั้ง: spiked up
+      spiky: () => `<path d="M64 82 C60 66 60 54 65 45 L58 33 L73 35 L74 21 L87 28 L97 14 L107 27 L121 18 L123 32 L140 29 L134 44 C141 54 140 66 136 82 L131 82 C130 71 127 63 121 59 L111 63 L103 56 L93 63 L85 57 L78 61 C73 65 70 72 69 82 Z" ${hairFill}/>`,
+      // หยิก: a cluster of curls, inked as one silhouette
+      curls: () => {
+        const c = [[66, 70, 8], [66, 57, 10], [75, 45, 11], [89, 38, 12], [105, 37, 12], [120, 42, 12], [131, 54, 10], [134, 69, 8], [82, 56, 9], [95, 53, 10], [108, 54, 10], [120, 58, 8], [84, 48, 9], [98, 46, 10], [112, 48, 10], [122, 51, 9]];
+        const dots = (grow, fill) => c.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + grow}" fill="${fill}"/>`).join('');
+        return dots(1.7, INK) + dots(-1.7, hc) + line('M72 48 q4 -6 9 -1 M92 40 q5 -6 10 0 M113 45 q5 -5 9 1 M96 55 q4 -5 8 0', 2.2);
+      },
+      // สกินเฮด
+      buzz: () => cropped('M63.5 84 C57 48 76 34 100 34 C124 34 143 48 136.5 84 L131 84 C131 72 128 65 121 62 Q100 55 79 62 C72 65 69 72 69 84 Z'),
+    };
+    const men = menHair[L.hair];
+    const ears = `<ellipse cx="65.5" cy="90" rx="6" ry="8" fill="${L.skin}" stroke="${INK}" stroke-width="3.5"/>`;
+    const headHair = men || ['short', 'pony', 'twin', 'buns'].includes(L.hair); // short styles tilt with the head
     const tie = (x, y, r = 0) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="6.5" transform="rotate(${r} ${x} ${y})" fill="${L.note}" stroke="${INK}" stroke-width="3"/>`;
     // แกละ: two low pigtails hanging past the shoulders (right one is the left one mirrored)
     const pigtail = `<path d="M70 86 C54 88 44 106 46 128 C47 144 42 156 49 168 C60 158 64 144 63 128 C62 112 68 102 76 98 Z" ${hairFill}/>` +
       line('M54 112 Q51 130 54 146', 2.4);
     // ดังโงะ: two round buns on top, the head note sits between them
     const bunBall = (x) => `<circle cx="${x}" cy="42" r="15" ${hairFill}/>` + line(`M${x - 7} 37 Q${x} 32 ${x + 7} 39 M${x - 6} 46 Q${x + 1} 43 ${x + 6} 48`, 2.2);
-    const hairBack = (L.hair === 'buns' ? bunBall(66) + bunBall(134) : '') +
+    const hairBack = men ? mirror(ears) : (L.hair === 'buns' ? bunBall(66) + bunBall(134) : '') +
       (L.hair === 'twin' ? pigtail + `<g transform="translate(200 0) scale(-1 1)">${pigtail}</g>` : '') +
       `<path d="${hairBackShapes[L.hair] || hairBackShapes.long}" fill="${hc}"${outline}/>` +
       (L.hair === 'twin' ? tie(60, 101, 35) + tie(140, 101, -35) : '');
@@ -103,7 +128,7 @@
       return `<path d="M${L1} ${y} A35.8 40.8 0 ${y > 80 ? 1 : 0} 1 ${R1} ${y} L${hairline} Z" fill="${hc}"/>` +
         (outline ? line('M' + hairline, 3) : '');
     };
-    const bangs = L.hair === 'hime'
+    const bangs = men ? men() : L.hair === 'hime'
       // หน้าม้า: straight blunt fringe with side locks framing the cheeks
       ? cap(100, '131.2 100 L127 100 C126 90 125 80 124 71 Q112 75 100 71 Q88 75 76 71 C75 80 74 90 73 100 L68.8 100')
       : L.hair === 'buns'

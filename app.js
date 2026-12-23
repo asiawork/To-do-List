@@ -43,11 +43,11 @@
     return {
       zones: defaultZones(),
       notes: [
-        note('เช็กอีเมลตอนเช้า', 0, 0, 0, COLORS[0].c, { repeat: 'day' }),
-        note('ส่งรายงานประจำสัปดาห์', 0, 0, 1, COLORS[2].c, { repeat: 'week' }),
-        note('ร่างโครงหน้าเว็บใหม่', 1, 0, 0, COLORS[3].c),
-        note('เตรียมสรุปก่อนประชุมทีม', 2, 0, 0, COLORS[1].c),
-        note('ตอบคำถาม IC', 3, 0, 0, COLORS[5].c),
+        note('รดน้ำต้นไม้', 0, 0, 0, COLORS[0].c, { repeat: 'day' }),
+        note('จ่ายค่าไฟ', 0, 0, 1, COLORS[2].c, { repeat: 'month' }),
+        note('วางแผนเที่ยววันหยุดยาว', 1, 0, 0, COLORS[3].c),
+        note('นัดกินข้าวกับเพื่อน', 2, 0, 0, COLORS[1].c),
+        note('ซื้อของเข้าบ้าน', 3, 0, 0, COLORS[5].c),
       ],
       view: { x: 60, y: 110, s: 0.55 },
       font: 'Mali',
@@ -842,7 +842,8 @@
   }
   // ---------- look panel ----------
   const LOOK_OPTS = {
-    hair: [['long', 'ยาว'], ['hime', 'หน้าม้า'], ['bob', 'บ็อบ'], ['pony', 'มัดผม'], ['twin', 'แกละ'], ['buns', 'ดังโงะ'], ['short', 'สั้น']],
+    hair: [['long', 'ยาว'], ['hime', 'หน้าม้า'], ['bob', 'บ็อบ'], ['pony', 'มัดผม'], ['twin', 'แกละ'], ['buns', 'ดังโงะ'], ['short', 'สั้น'],
+      ['fade', 'รองทรง'], ['swept', 'ปัดข้าง'], ['curtain', 'แสกกลาง'], ['spiky', 'ตั้ง'], ['curls', 'หยิก'], ['buzz', 'สกินเฮด']],
     hairColor: ['#1b1b1b', '#6B4128', '#B5763C', '#E8C15A', '#A0A0A0', '#F49CB8', '#FFC2DA', '#7CB8E8', '#A9DBFF', '#C9B5F5', '#A8E6CF',
       'grad:#FFB3D1:#9FD3FF', 'grad:#9FD3FF:#FFB3D1', 'grad:#C9B5F5:#FFB3D1', 'grad:#FFC2DA:#FFE98A'],
     skin: ['#ffffff', '#FDE7D6', '#F2C9A6', '#D9A37C', '#B0784F', '#7E5136'],
