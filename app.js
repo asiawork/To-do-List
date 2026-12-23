@@ -842,12 +842,12 @@
   // ---------- look panel ----------
   const LOOK_OPTS = {
     hair: [['long', 'ยาว'], ['hime', 'หน้าม้า'], ['bob', 'บ็อบ'], ['pony', 'มัดผม'], ['twin', 'แกละ'], ['buns', 'ดังโงะ'], ['short', 'สั้น'],
-      ['fade', 'รองทรง'], ['swept', 'ปัดข้าง'], ['curtain', 'แสกกลาง'], ['spiky', 'ตั้ง'], ['curls', 'หยิก'], ['wolf', 'วูล์ฟคัท'], ['tucked', 'ทัดหู'], ['buzz', 'สกินเฮด']],
+      ['fade', 'รองทรง'], ['swept', 'ปัดข้าง'], ['curtain', 'แสกกลาง'], ['spiky', 'ตั้ง'], ['curls', 'หยิก'], ['wavy', 'หยักศก'], ['longcurtain', 'แสกกลางยาว'], ['buzz', 'สกินเฮด']],
     hairColor: ['#1b1b1b', '#6B4128', '#B5763C', '#E8C15A', '#A0A0A0', '#F49CB8', '#FFC2DA', '#7CB8E8', '#A9DBFF', '#C9B5F5', '#A8E6CF',
       'grad:#FFB3D1:#9FD3FF', 'grad:#9FD3FF:#FFB3D1', 'grad:#C9B5F5:#FFB3D1', 'grad:#FFC2DA:#FFE98A'],
     skin: ['#ffffff', '#FDE7D6', '#F2C9A6', '#D9A37C', '#B0784F', '#7E5136'],
-    shirt: ['#ffffff', '#FFE98A', '#FFC6D3', '#BDE3FF', '#C9F0C2', '#DCCBFF', '#3b3b3b'],
-    collar: [['round', 'คอกลม'], ['shirt', 'คอปก'], ['peter', 'คอบัว'], ['v', 'คอวี']],
+    shirt: ['#ffffff', '#FFE98A', '#FFC6D3', '#BDE3FF', '#C9F0C2', '#DCCBFF', '#D8C3A0', '#7FA08A', '#5B7DA8', '#3b3b3b'],
+    collar: [['round', 'คอกลม'], ['shirt', 'คอปก'], ['peter', 'คอบัว'], ['v', 'คอวี'], ['polo', 'โปโล'], ['hood', 'ฮู้ด'], ['suit', 'สูท'], ['jacket', 'แจ็กเก็ต']],
     note: COLORS.map((c) => c.c),
   };
   const panel = $('#lookPanel');
@@ -870,6 +870,10 @@
       [...box.children].forEach((b) => b.classList.toggle('on', b.dataset.v.toLowerCase() === String(L[key]).toLowerCase()));
     });
     panel.querySelectorAll('input[data-key]').forEach((i) => { i.checked = !!L[i.dataset.key]; });
+    // these outfits have fixed fastenings, so the extras don't apply
+    const fixed = ['polo', 'hood', 'suit', 'jacket'].includes(L.collar);
+    panel.querySelector('input[data-key="buttons"]').disabled = fixed;
+    panel.querySelector('input[data-key="tie"]').disabled = fixed && L.collar !== 'suit';
   }
   function applyLook() {
     $('#buddy').classList.toggle('hidden', !state.buddy.show);
@@ -921,7 +925,7 @@
   if (!Array.isArray(state.stickers)) state.stickers = [];
   state.stickers.forEach((k) => renderSticker(k));
   state.buddy = { ...Character.DEFAULT_LOOK, ...(state.buddy || {}) };
-  state.buddy.hair = { bun: 'pony', sidepart: 'hime', curly: 'buns' }[state.buddy.hair] || state.buddy.hair;
+  state.buddy.hair = { bun: 'pony', sidepart: 'hime', curly: 'buns', wolf: 'wavy', tucked: 'longcurtain' }[state.buddy.hair] || state.buddy.hair;
   $('#buddy').classList.toggle('hidden', !state.buddy.show);
   applyView();
   renderAll();

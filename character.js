@@ -31,10 +31,14 @@
   function parts(L) {
     const { hc, defs } = hairPaint(L.hairColor);
     const outline = L.hairColor.toLowerCase() === INK ? '' : ` stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"`;
+    // outfits with sleeves: share of the arm covered, measured from the shoulder
+    const sleeveLen = { polo: 34, hood: 80, suit: 80, jacket: 80 }[L.collar];
+    const sleeve = (d) => !sleeveLen ? '' : [[INK, 17], [L.shirt, 10]].map(([c, w]) =>
+      `<path d="${d}" pathLength="100" stroke-dasharray="${sleeveLen} 200" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
     // doodle limb: thick ink outline with skin inside
     const limb = (d, cls = '') =>
       `<g class="${cls}"><path d="${d}" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<path d="${d}" fill="none" stroke="${L.skin}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      `<path d="${d}" fill="none" stroke="${L.skin}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>${sleeve(d)}</g>`;
 
     const hairBackShapes = {
       long: 'M100 30 C55 30 48 70 52 110 C54 140 40 160 48 185 C52 200 44 210 50 224 L150 224 C156 207 148 195 152 180 C158 155 146 140 148 110 C152 70 145 30 100 30 Z',
@@ -69,18 +73,17 @@
           c.map(([x, y, r]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + grow}" fill="${fill}"/>`).join('');
         return blob(1.7, INK) + blob(-1.7, hc) + line('M74 52 q4 -6 8 0 M88 45 q4 -6 8 0 M105 46 q4 -6 8 0 M118 50 q4 -6 8 0', 2.2);
       },
-      // วูล์ฟคัท: choppy swept fringe, layers flicking out at the nape
-      wolf: () => front('M64 87 C61 84 59 80 59 76 C55 50 70 28 100 28 C130 28 145 50 141 76 C141 80 139 84 136 87 L131.5 85 C131 79 129 74 126 70 C124 74 121 76 118 77 C118 73 117 69 114 66 C111 71 107 73 103 74 C103 69 101 64 97 60 C92 67 82 73 72 75 C71 79 70 82 68.5 85 Z'),
-      // ทัดหู: grown out, combed back and tucked behind the ears
-      tucked: () => front('M65 86 C55 60 62 28 98 26 C134 24 147 56 135 86 L131.5 86 C131.5 78 129 72 125 68 C112 68 97 62 88 49 C86 60 78 68 71 73 L68.5 86 Z') +
-        (outline ? line('M97 43 Q117 46 128 60 M80 43 Q71 49 68 60', 2.2) : ''),
+      // แสกกลางยาว: curtains down to the jaw
+      longcurtain: () => front('M66 108 C56 104 54 90 55 76 C56 44 72 28 100 28 C128 28 144 44 145 76 C146 90 144 104 134 108 C135 98 133 88 129 80 C127 76 125 73 122 71 C111 67 103 59 100 46 C97 59 89 67 78 71 C75 73 73 76 71 80 C67 88 65 98 66 108 Z') + (outline ? line('M84 48 Q68 58 64 80 M116 48 Q132 58 136 80', 2.2) : ''),
+      // หยักศก: loose waves ending beside the cheeks, shorter than the long curtains
+      wavy: () => front('M66 94 C58 90 62 82 58 76 C53 68 60 62 61 54 C66 36 82 27 102 28 C126 28 138 40 140 54 C141 62 147 68 142 76 C138 82 142 90 134 94 C134 86 134 79 130 75 C125 71 126 66 121 63 C110 64 98 58 91 48 C89 57 85 60 80 63 C75 66 76 72 71 76 C67 80 67 87 66 94 Z') + (outline ? line('M99 41 Q110 50 122 50 Q130 52 132 62 M79 46 Q68 54 69 64', 2.2) : ''),
       // สกินเฮด: close to the skull with a squared hairline
       buzz: () => front('M66 82 C62 56 76 39 100 39 C124 39 138 56 134 82 L131.5 82 L129 69 L121 62 Q100 58 79 62 L71 69 L68.5 82 Z'),
     };
     // longer men's cuts also have hair hanging behind the neck (body layer)
     const menBack = {
-      wolf: front('M68 84 C66 98 63 108 56 115 C62 118 68 117 72 114 C71 120 69 124 65 128 C74 129 82 126 88 120 L112 120 C118 126 126 129 135 128 C131 124 129 120 128 114 C132 117 138 118 144 115 C137 108 134 98 132 84 Z'),
-      tucked: front('M68 82 C63 92 61 103 63 112 C64 116 63 119 61 122 C68 124 74 123 78 120 C80 122 84 123 90 121 L110 121 C116 123 120 122 122 120 C126 123 132 124 139 122 C137 119 136 116 137 112 C139 103 137 92 132 82 Z'),
+      longcurtain: front('M62 80 C58 96 60 110 66 120 C74 124 84 122 90 116 L110 116 C116 122 126 124 134 120 C140 110 142 96 138 80 Z'),
+      wavy: front('M62 72 C56 80 62 85 59 91 C57 98 62 102 68 101 C75 103 82 102 88 98 L112 98 C118 102 125 103 132 101 C138 102 143 98 141 91 C138 85 144 80 138 72 Z'),
     };
     const men = menHair[L.hair];
     const ears = `<ellipse cx="66" cy="90" rx="5" ry="7" fill="${L.skin}" stroke="${INK}" stroke-width="3.5"/>`;
@@ -120,14 +123,35 @@
         ? `<path d="M86 134 Q100 140 114 134 L100 162 Z" fill="#fff"/>` + line('M87 135 L100 162 L113 135', 3.5) + line('M86 134 Q93 140 100 140 Q107 140 114 134', 3)
         : `<path d="M86 134 Q100 140 114 134 L100 162 Z" fill="${L.skin}"/>` + line('M87 135 L100 162 L113 135', 3.5) + line('M91 126 L91 141 M109 126 L109 141', 3.5),
     };
+    const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" stroke="${INK}" stroke-width="2.2"/>`;
+    const neckline = line('M86 134 Q100 146 114 134', 3.5);
+    const plain = !['polo', 'hood', 'suit', 'jacket'].includes(L.collar); // the rest bring their own fastenings
+    Object.assign(collars, {
+      // โปโล
+      polo: `<path d="M94 141 L106 141 L106 170 L94 170 Z" fill="${L.shirt}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>` + dot(100, 152) + dot(100, 162) + collars.shirt,
+      // ฮู้ด: hood resting on the shoulders, drawstrings, front pocket
+      hood: flap('M86 131 C74 134 68 143 73 151 C81 159 93 160 100 153 L100 142 Q92 141 86 131 Z', L.shirt) +
+        line('M93 158 L92 176 M107 158 L108 173', 2.6) +
+        `<path d="M81 192 L119 192 L127 214 L73 214 Z" fill="${L.shirt}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,
+      // สูท: white shirt, lapels, one button, pocket square in the note color
+      suit: `<path d="M86 134 Q100 146 114 134 L100 188 Z" fill="#fff"/>` + neckline +
+        (L.tie ? `<path d="M96 151 L104 151 L107 172 L100 184 L93 172 Z" fill="${L.note}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/><path d="M94 143 L106 143 L104 152 L96 152 Z" fill="${L.note}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>` : dot(100, 156) + dot(100, 169)) +
+        flap('M86 134 L100 143 L91 152 L84 141 Z', '#fff') +
+        flap('M85 135 L75 147 L82 154 L77 159 L100 189 Z', L.shirt) + line('M100 189 L100 224', 2.8) + dot(105, 199) +
+        `<path d="M117 176 L120 170 L123 175 L127 170 L129 176 Z" fill="${L.note}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`,
+      // แจ็กเก็ต: worn open over a tee
+      jacket: `<path d="M86 134 Q100 146 114 134 L111 222 L89 222 Z" fill="${L.shirt.toLowerCase() === '#ffffff' ? '#D9D2C3' : '#fff'}"/>` + neckline +
+        line('M88 146 L89 222 M112 146 L111 222', 3.2) + flap('M86 132 L77 138 L80 155 L91 160 L89 144 Z', L.shirt) +
+        line('M70 190 L79 200 M130 190 L121 200', 2.8),
+    });
     const buttonY = L.collar === 'v' ? [172, 188, 204] : [160, 175, 190, 205];
-    const buttons = L.buttons
+    const buttons = L.buttons && plain
       ? line(`M100 ${L.collar === 'v' ? 162 : 141} L100 224`, 2.2) +
         buttonY.map((y) => `<circle cx="104.5" cy="${y}" r="2.8" fill="#fff" stroke="${INK}" stroke-width="2.2"/>`).join('')
       : '';
     // เนคไท: knot at the neckline, blade down the chest, in the head-note color
     const tieY = 141;
-    const necktie = L.tie
+    const necktie = L.tie && plain
       ? `<path d="M100 ${tieY + 7} L106 ${tieY + 7} L109 ${tieY + 42} L100 ${tieY + 52} L91 ${tieY + 42} L94 ${tieY + 7} Z" fill="${L.note}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
         `<path d="M94 ${tieY} L106 ${tieY} L104 ${tieY + 9} L96 ${tieY + 9} Z" fill="${L.note}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`
       : '';
