@@ -842,7 +842,7 @@
   // ---------- look panel ----------
   const LOOK_OPTS = {
     hair: [['long', 'ยาว'], ['hime', 'หน้าม้า'], ['bob', 'บ็อบ'], ['pony', 'มัดผม'], ['twin', 'แกละ'], ['buns', 'ดังโงะ'], ['short', 'สั้น'],
-      ['fade', 'รองทรง'], ['swept', 'ปัดข้าง'], ['curtain', 'แสกกลาง'], ['spiky', 'ตั้ง'], ['curls', 'หยิก'], ['buzz', 'สกินเฮด']],
+      ['fade', 'รองทรง'], ['swept', 'ปัดข้าง'], ['curtain', 'แสกกลาง'], ['spiky', 'ตั้ง'], ['curls', 'หยิก'], ['wolf', 'วูล์ฟคัท'], ['tucked', 'ทัดหู'], ['buzz', 'สกินเฮด']],
     hairColor: ['#1b1b1b', '#6B4128', '#B5763C', '#E8C15A', '#A0A0A0', '#F49CB8', '#FFC2DA', '#7CB8E8', '#A9DBFF', '#C9B5F5', '#A8E6CF',
       'grad:#FFB3D1:#9FD3FF', 'grad:#9FD3FF:#FFB3D1', 'grad:#C9B5F5:#FFB3D1', 'grad:#FFC2DA:#FFE98A'],
     skin: ['#ffffff', '#FDE7D6', '#F2C9A6', '#D9A37C', '#B0784F', '#7E5136'],

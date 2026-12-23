@@ -69,8 +69,18 @@
           c.map(([x, y, r]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + grow}" fill="${fill}"/>`).join('');
         return blob(1.7, INK) + blob(-1.7, hc) + line('M74 52 q4 -6 8 0 M88 45 q4 -6 8 0 M105 46 q4 -6 8 0 M118 50 q4 -6 8 0', 2.2);
       },
+      // วูล์ฟคัท: choppy swept fringe, layers flicking out at the nape
+      wolf: () => front('M64 87 C61 84 59 80 59 76 C55 50 70 28 100 28 C130 28 145 50 141 76 C141 80 139 84 136 87 L131.5 85 C131 79 129 74 126 70 C124 74 121 76 118 77 C118 73 117 69 114 66 C111 71 107 73 103 74 C103 69 101 64 97 60 C92 67 82 73 72 75 C71 79 70 82 68.5 85 Z'),
+      // ทัดหู: grown out, combed back and tucked behind the ears
+      tucked: () => front('M65 86 C55 60 62 28 98 26 C134 24 147 56 135 86 L131.5 86 C131.5 78 129 72 125 68 C112 68 97 62 88 49 C86 60 78 68 71 73 L68.5 86 Z') +
+        (outline ? line('M97 43 Q117 46 128 60 M80 43 Q71 49 68 60', 2.2) : ''),
       // สกินเฮด: close to the skull with a squared hairline
       buzz: () => front('M66 82 C62 56 76 39 100 39 C124 39 138 56 134 82 L131.5 82 L129 69 L121 62 Q100 58 79 62 L71 69 L68.5 82 Z'),
+    };
+    // longer men's cuts also have hair hanging behind the neck (body layer)
+    const menBack = {
+      wolf: front('M68 84 C66 98 63 108 56 115 C62 118 68 117 72 114 C71 120 69 124 65 128 C74 129 82 126 88 120 L112 120 C118 126 126 129 135 128 C131 124 129 120 128 114 C132 117 138 118 144 115 C137 108 134 98 132 84 Z'),
+      tucked: front('M68 82 C63 92 61 103 63 112 C64 116 63 119 61 122 C68 124 74 123 78 120 C80 122 84 123 90 121 L110 121 C116 123 120 122 122 120 C126 123 132 124 139 122 C137 119 136 116 137 112 C139 103 137 92 132 82 Z'),
     };
     const men = menHair[L.hair];
     const ears = `<ellipse cx="66" cy="90" rx="5" ry="7" fill="${L.skin}" stroke="${INK}" stroke-width="3.5"/>`;
@@ -174,7 +184,7 @@
       `<g class="head"${opts.tilt ? ` transform="rotate(${opts.tilt} 100 110)"` : ''}>` +
       (headHair ? hairBack : '') + face + bangs + bun + blush + glasses + eyes[eye] + mouths[mouth] + (opts.noNote ? '' : headNote()) + `</g>`;
 
-    return { limb, head, body: defs + ponyTail + (headHair ? '' : hairBack) + neck + shirt };
+    return { limb, head, body: defs + (menBack[L.hair] || '') + ponyTail + (headHair ? '' : hairBack) + neck + shirt };
   }
 
   const sparkle = (x, y, s = 1) =>
