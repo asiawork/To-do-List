@@ -48,29 +48,32 @@
     const hairFill = `fill="${hc}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"`;
     // men's cuts: ears show, and the hair is one front piece laid over the top of the head
     const mirror = (s) => s + `<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
-    // cropped hair: hair color washed over the skin, so it reads shorter than the solid hair on top
-    const cropped = (d) => `<path d="${d}" fill="${L.skin}"/><path d="${d}" fill="${hc}" fill-opacity=".5" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    const front = (d) => `<path d="${d}" ${hairFill}/>`;
     const menHair = {
-      // รองทรง: cropped sides, fuller top
-      fade: () => mirror(cropped('M63 85 C60 72 61 60 67 50 L79 56 C72 64 70 74 69.5 85 Z')) +
-        `<path d="M66 62 C58 42 74 28 100 28 C128 28 142 42 134 62 C126 56 118 62 108 58 C96 54 84 62 66 62 Z" ${hairFill}/>`,
-      // ปัดข้าง: parted on one side, fringe swept across
-      swept: () => `<path d="M63 84 C55 48 70 28 102 28 C134 28 145 50 137 84 L131 84 C131 76 129 70 125 66 C108 71 90 67 80 53 C80 62 75 69 70 73 L69 84 Z" ${hairFill}/>`,
-      // แสกกลาง: curtains falling to both temples
-      curtain: () => `<path d="M61 90 C51 56 66 31 92 32 Q97 32 100 36 Q103 32 108 32 C134 31 149 56 139 90 C131 89 127 82 125 74 C113 72 104 62 100 48 C96 62 87 72 75 74 C73 82 69 89 61 90 Z" ${hairFill}/>`,
-      // ตั้ง: spiked up
-      spiky: () => `<path d="M64 82 C60 66 60 54 65 45 L58 33 L73 35 L74 21 L87 28 L97 14 L107 27 L121 18 L123 32 L140 29 L134 44 C141 54 140 66 136 82 L131 82 C130 71 127 63 121 59 L111 63 L103 56 L93 63 L85 57 L78 61 C73 65 70 72 69 82 Z" ${hairFill}/>`,
-      // หยิก: a cluster of curls, inked as one silhouette
+      // รองทรง: short and neat with a side parting
+      fade: () => front('M65 87 C61 74 61 62 64 54 C68 38 82 31 102 31 C122 31 134 40 136 54 C139 62 139 74 135 87 L131.5 87 C131 77 129 70 126 65 C116 61 106 61 97 63 C88 65 80 64 75 62 C71 68 69 77 68.5 87 Z') +
+        `<path d="M80 62 Q79 49 87 40" fill="none" stroke="${L.skin}" stroke-width="2.6" stroke-linecap="round"/>`,
+      // ปัดข้าง: longer fringe swept across the forehead
+      swept: () => front('M64 88 C57 70 58 50 68 40 C78 29 98 26 114 30 C136 35 143 58 136 88 L131.5 88 C131.5 81 129 75 125 71 C108 74 91 68 83 56 C83 64 78 72 71 76 L68.5 88 Z'),
+      // แสกกลาง: short curtains, tips flicking out at the temples
+      curtain: () => front('M66 82 C64 83 61 83 59 81 C57 58 66 32 100 32 C134 32 143 58 141 81 C139 83 136 83 134 82 C130 79 128 75 127 70 C114 69 104 61 100 47 C96 61 86 69 73 70 C72 75 70 79 66 82 Z'),
+      // ตั้ง: brushed up in soft tufts
+      spiky: () => front('M65 87 C61 73 61 62 64 54 C61 48 62 41 66 37 C68 39 70 39 72 38 C74 31 80 26 86 24 C87 27 88 28 91 28 C97 22 107 19 115 20 C114 23 115 25 117 26 C125 25 132 28 137 33 C134 36 133 38 134 41 C139 45 141 51 140 57 C138 58 137 60 137 63 C139 71 138 79 135 87 L131.5 87 C131 77 129 70 125 65 L118 60 L110 65 L102 59 L94 65 L86 60 L76 65 C71 70 69 78 68.5 87 Z'),
+      // หยิก: small curls following the head, inked as one silhouette
       curls: () => {
-        const c = [[66, 70, 8], [66, 57, 10], [75, 45, 11], [89, 38, 12], [105, 37, 12], [120, 42, 12], [131, 54, 10], [134, 69, 8], [82, 56, 9], [95, 53, 10], [108, 54, 10], [120, 58, 8], [84, 48, 9], [98, 46, 10], [112, 48, 10], [122, 51, 9]];
-        const dots = (grow, fill) => c.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + grow}" fill="${fill}"/>`).join('');
-        return dots(1.7, INK) + dots(-1.7, hc) + line('M72 48 q4 -6 9 -1 M92 40 q5 -6 10 0 M113 45 q5 -5 9 1 M96 55 q4 -5 8 0', 2.2);
+        const c = [];
+        for (let i = 0; i <= 10; i++) { const t = Math.PI * (1.0 + i / 10); c.push([100 + 33 * Math.cos(t), 62 + 25 * Math.sin(t), 7.5]); }
+        for (let i = 0; i <= 5; i++) c.push([77 + i * 9.2, 57 + (i % 2) * 2, 6.5]);
+        c.push([66, 69, 6.5], [134, 69, 6.5]);
+        const blob = (grow, fill) => `<ellipse cx="100" cy="48" rx="${28 + grow}" ry="${13 + grow}" fill="${fill}"/>` +
+          c.map(([x, y, r]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + grow}" fill="${fill}"/>`).join('');
+        return blob(1.7, INK) + blob(-1.7, hc) + line('M74 52 q4 -6 8 0 M88 45 q4 -6 8 0 M105 46 q4 -6 8 0 M118 50 q4 -6 8 0', 2.2);
       },
-      // สกินเฮด
-      buzz: () => cropped('M63.5 84 C57 48 76 34 100 34 C124 34 143 48 136.5 84 L131 84 C131 72 128 65 121 62 Q100 55 79 62 C72 65 69 72 69 84 Z'),
+      // สกินเฮด: close to the skull with a squared hairline
+      buzz: () => front('M66 82 C62 56 76 39 100 39 C124 39 138 56 134 82 L131.5 82 L129 69 L121 62 Q100 58 79 62 L71 69 L68.5 82 Z'),
     };
     const men = menHair[L.hair];
-    const ears = `<ellipse cx="65.5" cy="90" rx="6" ry="8" fill="${L.skin}" stroke="${INK}" stroke-width="3.5"/>`;
+    const ears = `<ellipse cx="66" cy="90" rx="5" ry="7" fill="${L.skin}" stroke="${INK}" stroke-width="3.5"/>`;
     const headHair = men || ['short', 'pony', 'twin', 'buns'].includes(L.hair); // short styles tilt with the head
     const tie = (x, y, r = 0) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="6.5" transform="rotate(${r} ${x} ${y})" fill="${L.note}" stroke="${INK}" stroke-width="3"/>`;
     // แกละ: two low pigtails hanging past the shoulders (right one is the left one mirrored)
@@ -162,7 +165,7 @@
       o: `<ellipse cx="100" cy="108" rx="2.6" ry="3" fill="none" stroke="${INK}" stroke-width="2.6"/>`,
       tiny: line('M97.5 108 Q100 109.5 102.5 108', 2.6),
     };
-    const lift = 0;
+    const lift = L.hair === 'buzz' ? 6 : 0; // the note sits lower on a close crop
     const headNote = () =>
       `<g class="head-note" transform="translate(0 ${lift}) rotate(-9 100 22)"><rect x="84" y="6" width="32" height="28" rx="2" fill="${L.note}" stroke="${INK}" stroke-width="3.5"/>` +
       line('M90 16 L110 16 M90 23 L104 23', 2.4) + `</g>`;

@@ -43,11 +43,10 @@
     return {
       zones: defaultZones(),
       notes: [
-        note('รดน้ำต้นไม้', 0, 0, 0, COLORS[0].c, { repeat: 'day' }),
-        note('จ่ายค่าไฟ', 0, 0, 1, COLORS[2].c, { repeat: 'month' }),
-        note('วางแผนเที่ยววันหยุดยาว', 1, 0, 0, COLORS[3].c),
-        note('นัดกินข้าวกับเพื่อน', 2, 0, 0, COLORS[1].c),
-        note('ซื้อของเข้าบ้าน', 3, 0, 0, COLORS[5].c),
+        note('เช็กอีเมลตอนเช้า', 0, 0, 0, COLORS[0].c, { repeat: 'day' }),
+        note('ส่งรายงานประจำสัปดาห์', 0, 0, 1, COLORS[2].c, { repeat: 'week' }),
+        note('ร่างโครงหน้าเว็บใหม่', 1, 0, 0, COLORS[3].c),
+        note('เตรียมสรุปก่อนประชุมทีม', 2, 0, 0, COLORS[1].c),
       ],
       view: { x: 60, y: 110, s: 0.55 },
       font: 'Mali',
